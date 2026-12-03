@@ -1,0 +1,4 @@
+deck_key,deck_name,event_name,event_date,event_tier,placement,placement_rank,archetype_label,format,section,card_id,card_name,quantity,deck_url
+example-001,Example ABC,Example Regional,2026-10-10,regional,Top 8,8,ABC,tcg,main,30012506,A-Assault Core,3,
+example-001,Example ABC,Example Regional,2026-10-10,regional,Top 8,8,ABC,tcg,main,,"""A Case for K9""",1,
+example-001,Example ABC,Example Regional,2026-10-10,regional,Top 8,8,ABC,tcg,extra,1561110,ABC-Dragon Buster,1,
