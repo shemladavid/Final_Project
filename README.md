@@ -21,6 +21,14 @@ the Applied AI course — see `docs/guidelines/` for the assignment and
 
 Needs Docker Desktop, Python 3.12+, and Node 20+.
 
+**One click:** double-click `run.bat` — it starts the database, sets up the
+backend venv and frontend `node_modules` on first run, launches both in
+their own windows, and opens the app in your browser. Close those two
+windows to stop the backend/frontend; `docker compose down` stops the
+database.
+
+Or step by step:
+
 ```powershell
 # 1. Database
 docker compose up -d                 # starts Postgres + pgvector, applies db/schema.sql on first run
