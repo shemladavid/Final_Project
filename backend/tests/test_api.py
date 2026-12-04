@@ -4,8 +4,9 @@ repo root first — see etl/README.md). Run with `pytest backend/tests/` from
 the repo root so `backend` and `ml` resolve as sibling packages.
 """
 
-from backend.app.main import app
 from fastapi.testclient import TestClient
+
+from backend.app.main import app
 
 client = TestClient(app)
 
