@@ -1,0 +1,6 @@
+# Keep the folder structure, ignore actual data.
+*
+!.gitignore
+!README.md
+!*/
+!*/.gitkeep

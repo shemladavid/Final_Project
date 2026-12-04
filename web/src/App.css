@@ -1,0 +1,93 @@
+.page {
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.subtitle {
+  color: #666;
+}
+
+.card-search {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.card-search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.card-search-row input {
+  flex: 1;
+  padding: 0.4rem;
+}
+
+.card-search-results {
+  margin-top: 0.5rem;
+  padding-left: 1.2rem;
+  color: #555;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+textarea,
+input[type="number"] {
+  font-family: monospace;
+  padding: 0.5rem;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+.banner {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border-radius: 6px;
+}
+
+.banner.ok {
+  background: #e6f4ea;
+  color: #1e7a34;
+}
+
+.banner.warn {
+  background: #fff4e5;
+  color: #8a5300;
+}
+
+.banner.bad {
+  background: #fdeaea;
+  color: #a12222;
+}
+
+.recommendations {
+  list-style: none;
+  padding: 0;
+}
+
+.recommendations li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.card-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reason {
+  color: #555;
+  text-align: right;
+}

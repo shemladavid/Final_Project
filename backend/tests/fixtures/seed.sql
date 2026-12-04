@@ -1,8 +1,8 @@
 -- Minimal, deterministic fixture for tests/CI: the same four cards that
 -- backend/tests/test_api.py exercises locally against the real catalog, so
 -- the same test file runs unmodified against either a full local database
--- or this tiny fixture (applied on top of deckmind-etl/db/init/01_schema.sql,
--- which already seeds `data_sources`).
+-- or this tiny fixture (applied on top of db/schema.sql, which already
+-- seeds `data_sources`).
 
 INSERT INTO cards (card_id, name, kind, frame_type, type_line, race, attribute, level, atk, def, description) VALUES
   (46986420, 'Dark Magician', 'monster', 'normal', 'Normal Monster', 'Spellcaster', 'DARK', 7, 2500, 2100,

@@ -1,11 +1,11 @@
 """Smoke tests for the thin web slice. Integration, not mocked: they run
-against the real local DeckMind database (`docker compose up -d` in
-deckmind-etl first — see deckmind-etl/README.md).
+against the real local DeckMind database (`docker compose up -d` from the
+repo root first — see etl/README.md). Run with `pytest backend/tests/` from
+the repo root so `backend` and `ml` resolve as sibling packages.
 """
 
+from backend.app.main import app
 from fastapi.testclient import TestClient
-
-from app.main import app
 
 client = TestClient(app)
 
