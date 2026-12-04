@@ -1,0 +1,4 @@
+[tool.ruff.lint]
+# B008: FastAPI's Depends(...) in a default argument is the documented,
+# intended pattern, not the footgun this bugbear rule targets.
+ignore = ["B008"]

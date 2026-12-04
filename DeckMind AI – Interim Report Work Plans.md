@@ -1,3 +1,4 @@
+
 # DeckMind AI – Interim Report Work Plans
 
 Nov 30, 2026 · @זיו קורולקר
@@ -199,49 +200,49 @@ Ziv runs the schedule and advisor contact, sets up the engineering base, builds 
 
 **Phase 1 – coordinate and set up (30 Nov – 6 Dec, \~14 h)**
 
-1. 30 Nov kickoff: agree this plan. By 2 Dec, share the report template: §1–§9 headings with owners and page budgets, appendices list, figure and citation style (APA, as in the research summary), English throughout.
-2. Email the advisor the open questions (training with the community corpus; time split; KPIs expected) and book two meetings: one in the week of 6 Dec, one around 4–6 Jan with draft v1.
-3. Start a feedback log: date, feedback, our action, where it is answered in the report.
-4. Repo: confirm the layout from the architecture doc (backend, ml, etl, web, db, docs), PR + one review on main, `.env.example` with no secrets, DVC with a shared remote for data exports and raw payloads.
-5. 3 Dec: one-hour database handover to David.
+1. 30 Nov kickoff: agree this plan. By 2 Dec, share the report template: §1–§9 headings with owners and page budgets, appendices list, figure and citation style (APA, as in the research summary), English throughout. **[Done — `Interim_Report_Template.md` committed 3 Dec with §1–§9 headings and owners, page budgets, an APA/English conventions note, and appendices A–E; the kickoff meeting itself is not verifiable from the repo.]**
+2. Email the advisor the open questions (training with the community corpus; time split; KPIs expected) and book two meetings: one in the week of 6 Dec, one around 4–6 Jan with draft v1. **[Not verifiable from the repo — no email, calendar entry, or meeting note exists in the repository; cannot confirm or deny this happened.]**
+3. Start a feedback log: date, feedback, our action, where it is answered in the report. **[Not started — no feedback-log file exists anywhere in the repository.]**
+4. Repo: confirm the layout from the architecture doc (backend, ml, etl, web, db, docs), PR + one review on main, `.env.example` with no secrets, DVC with a shared remote for data exports and raw payloads. **[Partial — only the `deckmind-etl/` slice of the planned layout exists (`etl/`, `db/init/`, `docker-compose.yml`); no `backend/`, `ml/`, or `web/` folders yet. Git history (`git log`) shows commits pushed straight to `main`, no feature branches or PRs, so the PR+review workflow is not in place. No `.env.example` file exists anywhere in the repo. No DVC files (`.dvc`, `dvc.yaml`) or remote config exist.]**
+5. 3 Dec: one-hour database handover to David. **[Partial — `deckmind-etl/README.md` (committed 3 Dec, matching the target date) is written as handover documentation for David: source-approval steps, load order, and verification queries. Whether the live one-hour session itself took place is not verifiable from the repo.]**
 
 **Phase 2 – thin web slice (7 – 13 Dec, \~14 h)**
 
-1. FastAPI: card search and a recommendations endpoint that calls Reut's baseline through the engine package and applies the ban-list legality filter.
-2. A minimal React page: paste or import a deck → top-K suggestions with a one-line reason → clear errors for unknown cards and illegal decks.
-3. pytest smoke tests and a GitHub Actions job that runs lint and tests on every pull request.
-4. Measure response time on the slice (median and p95) for §5 Resources; take screenshots for the appendix.
+1. FastAPI: card search and a recommendations endpoint that calls Reut's baseline through the engine package and applies the ban-list legality filter. **[Done, against the local database — `backend/app/main.py` runs a real FastAPI app with `/health`, `/cards/search` and `/decks/recommendations`; verified live end-to-end (uvicorn + real HTTP requests + the real 14,683-card local database). `backend/app/legality.py` applies the same size/copy/Extra-Deck rules as `v_deck_legality` to the submitted (unsaved) deck, and the recommendations endpoint drops forbidden cards from its own suggestions too. Connection is env-driven (`backend/app/db.py`, `DATABASE_URL`) so pointing it at Neon is a config change, not code — but the real Neon connection string has not been plugged in or tested from this repo. `backend/app/engine/baseline.py` is a popularity/co-occurrence stand-in clearly marked for swapping with Reut's function once she delivers it — it is not her algorithm.]**
+2. A minimal React page: paste or import a deck → top-K suggestions with a one-line reason → clear errors for unknown cards and illegal decks. **[Done — `frontend/` (Vite + React) has a single page (`src/App.jsx`) that pastes/parses a deck, submits it, and renders legality status, violations, unknown-card warnings and Top-K recommendations with reasons. Verified live in a real browser against the running backend (`npm run build` succeeds; manually exercised the legal, illegal and unknown-card paths).]**
+3. pytest smoke tests and a GitHub Actions job that runs lint and tests on every pull request. **[Done — `backend/tests/test_api.py` (7 tests) passes both against the full local database and against a from-scratch database seeded only with `backend/tests/fixtures/seed.sql` (verified directly in a throwaway container, matching what CI will do). `.github/workflows/ci.yml` runs `ruff` + `pytest` (backend, with a Postgres service container) and `oxlint` + `npm run build` (frontend) on every PR to `main`; not yet verified running on GitHub itself since nothing has been pushed yet.]**
+4. Measure response time on the slice (median and p95) for §5 Resources; take screenshots for the appendix. **[Partial — `backend/scripts/measure_latency.py` measures median/p95 and was run against the live local slice: `/health` 6.2 ms median / 32.8 ms p95, `/cards/search` 57.2 ms / 114.8 ms, `/decks/recommendations` 17.0 ms / 25.2 ms (n=50, local Postgres, not yet Neon — numbers will change once the slice talks to the hosted database). No screenshot files have been saved into the repo for the appendix yet, though the workflow was visually verified during this session.]**
 
 **Phase 3 – system chapters (14 – 20 Dec, \~10 h)**
 
-1. §5 architecture (\~2 pages): redraw the diagram as it runs now (sources → raw payloads → validation → PostgreSQL → training → model files → API → web), with the planned parts marked.
-2. §5 design decisions: trade-off tables for PostgreSQL + pgvector vs. MongoDB vs. a graph database; FastAPI vs. Django vs. Node; one service vs. a separate ML service; React vs. Streamlit.
-3. §5 resources: machines used, Reut's training times, slice latency, hosting cost options for the demo.
-4. §8 engineering (\~1 page): Git workflow, DVC, MLflow, tests and CI, planned README sections (purpose, quick start, data setup, training, API, structure, licences).
-5. §9 (\~1.5 pages): a Gantt from January to the final submission (DAE, full web flow, user test, final pitch, final report) and a risk register (impact × likelihood, owner, trigger, Plan B).
+1. §5 architecture (\~2 pages): redraw the diagram as it runs now (sources → raw payloads → validation → PostgreSQL → training → model files → API → web), with the planned parts marked. **[Not started — the only architecture diagram in the repo (`DeckMind_AI_docs_markdown_1/DeckMind_AI_Architecture.md`, dated 4 Nov 2026) still shows the target system, not the pipeline as it actually runs, and has not been updated since.]**
+2. §5 design decisions: trade-off tables for PostgreSQL + pgvector vs. MongoDB vs. a graph database; FastAPI vs. Django vs. Node; one service vs. a separate ML service; React vs. Streamlit. **[Partial — the existing architecture doc already has a design-decision table (DB choice, one backend vs. separate ML service), but it predates this plan (4 Nov 2026), is not in report form, and has no FastAPI vs. Django vs. Node or React vs. Streamlit comparison.]**
+3. §5 resources: machines used, Reut's training times, slice latency, hosting cost options for the demo. **[Not started — no machine specs, training times, latency figures, or hosting-cost comparison are recorded anywhere in the repo.]**
+4. §8 engineering (\~1 page): Git workflow, DVC, MLflow, tests and CI, planned README sections (purpose, quick start, data setup, training, API, structure, licences). **[Partial — Git workflow and Docker Compose for PostgreSQL exist (`deckmind-etl/docker-compose.yml`), and `deckmind-etl/README.md` documents setup/usage for that component; no MLflow, no tests, no CI, and no top-level project README with the planned sections exist yet.]**
+5. §9 (\~1.5 pages): a Gantt from January to the final submission (DAE, full web flow, user test, final pitch, final report) and a risk register (impact × likelihood, owner, trigger, Plan B). **[Not started — no Gantt chart exists; the architecture doc has a risk table but without impact×likelihood scoring, owners, triggers, or Plan B columns as this task requires.]**
 
 **Phase 4 – assemble draft v1 (21 – 27 Dec, \~12 h)**
 
-1. Write §1 executive summary (\~1 page) once the results are frozen on 20 Dec.
-2. Merge all sections by 27 Dec: one terminology list, numbered figures and tables, one reference list, cross-references.
-3. Build the appendices: architecture diagram, ERD and data dictionary, EDA figures, web screenshots, and the AI-assistance disclosure the guidelines require (slide 31).
+1. Write §1 executive summary (\~1 page) once the results are frozen on 20 Dec. **[Not started — `Interim_Report_Template.md` §1 is still a `[TBD]` placeholder.]**
+2. Merge all sections by 27 Dec: one terminology list, numbered figures and tables, one reference list, cross-references. **[Not started — no merged draft exists, only the empty template.]**
+3. Build the appendices: architecture diagram, ERD and data dictionary, EDA figures, web screenshots, and the AI-assistance disclosure the guidelines require (slide 31). **[Not started — no appendix content has been assembled.]**
 
 **Phase 5 – review and submit (28 Dec – 13 Jan, \~10 h)**
 
-1. 28 Dec – 1 Jan: everyone reviews two sections they did not write; Ziv tracks comments to closure.
-2. Advisor meeting with draft v1; log the feedback and apply it.
-3. Trim the main body to at most 20 pages; move overflow to appendices.
-4. 10 Jan content freeze; 11–12 Jan format and proofread the PDF; submit 13 Jan.
+1. 28 Dec – 1 Jan: everyone reviews two sections they did not write; Ziv tracks comments to closure. **[Not started — review phase has not begun.]**
+2. Advisor meeting with draft v1; log the feedback and apply it. **[Not started — no draft v1 exists yet to review.]**
+3. Trim the main body to at most 20 pages; move overflow to appendices. **[Not started.]**
+4. 10 Jan content freeze; 11–12 Jan format and proofread the PDF; submit 13 Jan. **[Not started.]**
 
 ### Deliverables
 
-- [ ] Report template, page budget, feedback log – 2 Dec
-- [ ] Advisor answer on the training-data question – 6 Dec
-- [ ] Repo layout, DVC, CI – 6 Dec (CI by 13 Dec)
-- [ ] Working web slice with screenshots and latency – 13 Dec
-- [ ] Draft §5 (system), §8, §9 – 20 Dec
-- [ ] §1 + assembled draft v1 with appendices – 27 Dec
-- [ ] Submitted report – 13 Jan
+- [ ] Report template, page budget, feedback log – 2 Dec *(partial — template and page budgets delivered via `Interim_Report_Template.md`, committed 3 Dec; no feedback-log file exists)*
+- [ ] Advisor answer on the training-data question – 6 Dec *(not yet due; no evidence in the repo of advisor contact)*
+- [ ] Repo layout, DVC, CI – 6 Dec (CI by 13 Dec) *(partial — `backend/`, `frontend/`, and the ETL slice now exist, plus `.github/workflows/ci.yml` running lint+tests on both; no `ml/` package, no DVC, and none of this is pushed to GitHub yet)*
+- [ ] Working web slice with screenshots and latency – 13 Dec *(partial — backend, frontend, legality filter, and a placeholder recommender are built and verified end-to-end locally with real latency numbers; still missing: Neon wiring, Reut's real algorithm in place of the placeholder, saved screenshot files, and pushing this code to GitHub)*
+- [ ] Draft §5 (system), §8, §9 – 20 Dec *(not started — template sections still `[TBD]`)*
+- [ ] §1 + assembled draft v1 with appendices – 27 Dec *(not started)*
+- [ ] Submitted report – 13 Jan *(not started)*
 
 ### Dependencies
 
