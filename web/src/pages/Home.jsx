@@ -31,27 +31,45 @@ export default function Home() {
 
   return (
     <main className="page">
-      <h1>DeckMind AI — thin slice</h1>
-      <p className="subtitle">Paste a deck, get Top-K card suggestions with a reason for each.</p>
+      <header className="app-header">
+        <h1>
+          Deck<span className="accent">Mind</span> AI
+        </h1>
+        <p className="subtitle">Paste a deck, get Top-K card suggestions with a reason for each.</p>
+      </header>
 
-      <CardSearch />
-
-      <DeckInput
-        deckText={deckText}
-        setDeckText={setDeckText}
-        topK={topK}
-        setTopK={setTopK}
-        onSubmit={handleSubmit}
-        loading={loading}
-      />
-
-      {error && (
-        <div className="banner bad">
-          Could not get recommendations: {error}. Is the backend running at {API_BASE}?
+      <div className="layout">
+        <div>
+          <CardSearch />
+          <DeckInput
+            deckText={deckText}
+            setDeckText={setDeckText}
+            topK={topK}
+            setTopK={setTopK}
+            onSubmit={handleSubmit}
+            loading={loading}
+          />
         </div>
-      )}
 
-      {result && <Recommendations result={result} />}
+        <div>
+          {error && (
+            <div className="banner bad">
+              <span className="icon">✕</span>
+              <span>
+                Could not get recommendations: {error}. Is the backend running at {API_BASE}?
+              </span>
+            </div>
+          )}
+
+          {result && <Recommendations result={result} />}
+
+          {!result && !error && (
+            <div className="results-placeholder">
+              Your deck's legality and card suggestions will show up here.
+            </div>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

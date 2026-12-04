@@ -44,17 +44,19 @@ def filter_forbidden(conn, banlist_id: int | None, card_ids: list[int]) -> set[i
 
 
 def check_legality(cards: list[dict], max_copies_by_card: dict[int, int]) -> dict:
-    """cards: resolved rows with card_id, section, quantity, is_extra_deck."""
+    """cards: resolved rows with card_id, name, section, quantity, is_extra_deck."""
     main_count = sum(c["quantity"] for c in cards if c["section"] == "main")
     extra_count = sum(c["quantity"] for c in cards if c["section"] == "extra")
     side_count = sum(c["quantity"] for c in cards if c["section"] == "side")
 
+    names: dict[int, str] = {}
     totals: dict[int, int] = {}
     in_extra: dict[int, bool] = {}
     in_main: dict[int, bool] = {}
     is_extra_card: dict[int, bool] = {}
     for c in cards:
         cid = c["card_id"]
+        names[cid] = c["name"]
         totals[cid] = totals.get(cid, 0) + c["quantity"]
         is_extra_card[cid] = bool(c["is_extra_deck"])
         if c["section"] == "extra":
@@ -66,13 +68,14 @@ def check_legality(cards: list[dict], max_copies_by_card: dict[int, int]) -> dic
     copy_violations = 0
     section_violations = 0
     for cid, qty in totals.items():
+        name = names[cid]
         max_copies = max_copies_by_card.get(cid, 3)
         if qty > max_copies:
             copy_violations += 1
             violations.append(
                 {
                     "code": "copy_violation",
-                    "message": f"card {cid}: {qty} copies exceeds the limit of {max_copies}",
+                    "message": f"{name}: {qty} copies exceeds the limit of {max_copies}",
                 }
             )
         if in_extra.get(cid) and not is_extra_card.get(cid):
@@ -80,7 +83,7 @@ def check_legality(cards: list[dict], max_copies_by_card: dict[int, int]) -> dic
             violations.append(
                 {
                     "code": "section_violation",
-                    "message": f"card {cid} is not a Fusion/Synchro/Xyz/Link monster but was placed in the Extra Deck",
+                    "message": f"{name} is not a Fusion/Synchro/Xyz/Link monster but was placed in the Extra Deck",
                 }
             )
         if in_main.get(cid) and is_extra_card.get(cid):
@@ -88,7 +91,7 @@ def check_legality(cards: list[dict], max_copies_by_card: dict[int, int]) -> dic
             violations.append(
                 {
                     "code": "section_violation",
-                    "message": f"card {cid} is a Fusion/Synchro/Xyz/Link monster but was placed in the Main Deck",
+                    "message": f"{name} is a Fusion/Synchro/Xyz/Link monster but was placed in the Main Deck",
                 }
             )
 

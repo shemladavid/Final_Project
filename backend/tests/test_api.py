@@ -58,7 +58,8 @@ def test_forbidden_card_makes_deck_illegal():
     assert r.status_code == 200
     body = r.json()
     assert body["is_legal"] is False
-    assert any(v["code"] == "copy_violation" for v in body["violations"])
+    violation = next(v for v in body["violations"] if v["code"] == "copy_violation")
+    assert "Agido the Ancient Sentinel" in violation["message"]
 
 
 def test_extra_deck_card_in_main_is_a_section_violation():
@@ -68,4 +69,33 @@ def test_extra_deck_card_in_main_is_a_section_violation():
     )
     assert r.status_code == 200
     body = r.json()
-    assert any(v["code"] == "section_violation" for v in body["violations"])
+    violation = next(v for v in body["violations"] if v["code"] == "section_violation")
+    assert "ABC-Dragon Buster" in violation["message"]
+
+
+def test_recommendations_widen_the_search_when_candidates_are_forbidden(monkeypatch):
+    # 3 of every 4 candidates are forbidden (card_id 62320425 = Agido the
+    # Ancient Sentinel); only every 4th is a legal card (2314238 = Dark
+    # Magic Attack). At the first fetch_limit (top_k*2 = 6) that yields just
+    # 1 legal card, short of top_k=3 — the service must widen the fetch to
+    # find enough, not return an undersized list.
+    def fake_recommend(conn, known_main_ids, exclude_ids, limit):
+        return [
+            {"card_id": 2314238, "name": "Dark Magic Attack", "score": 1, "reason": "x"}
+            if i % 4 == 0
+            else {"card_id": 62320425, "name": "Agido the Ancient Sentinel", "score": 1, "reason": "x"}
+            for i in range(limit)
+        ]
+
+    import backend.app.services.recommendation_service as svc
+
+    monkeypatch.setattr(svc, "engine_recommend", fake_recommend)
+
+    r = client.post(
+        "/decks/recommendations",
+        json={"cards": [{"name": "Dark Magician", "section": "main", "quantity": 1}], "top_k": 3},
+    )
+    assert r.status_code == 200
+    recs = r.json()["recommendations"]
+    assert len(recs) == 3
+    assert all(item["card_id"] == 2314238 for item in recs)
